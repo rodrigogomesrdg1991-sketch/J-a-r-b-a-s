@@ -489,3 +489,101 @@ button:hover { opacity: 0.9; }
   border-color: var(--down);
   color: var(--down);
 }
+/* =========================================================
+   MÓDULO 5: LEMBRETES & ALERTAS (SUPABASE + N8N)
+   ========================================================= */
+.ops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.ops-col {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reminder-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+
+.reminder-form select {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.ops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ops-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.ops-item.done {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.ops-item-title {
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.ops-item-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.badge-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-right: 6px;
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.badge-tag.alta {
+  background: rgba(239, 68, 68, 0.16);
+  color: var(--down);
+}
+
+.ops-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .ops-grid, .reminder-form {
+    grid-template-columns: 1fr;
+  }
+}
