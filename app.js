@@ -297,6 +297,176 @@ const RoutesModule = (() => {
 })();
 
 // =========================================================
+// 5. MÓDULO DE IA, IDIOMAS NATIVOS E VOZ (Web Speech + Vercel API)
+// =========================================================
+const AssistantModule = (() => {
+  let currentMode = 'pt-BR';
+  let currentLang = 'pt-BR';
+  let ttsEnabled = true;
+  let history = [];
+  let recognition = null;
+  let isListening = false;
+
+  const chatBox = byId('chat-box');
+  const inputMsg = byId('input-ai-msg');
+  const btnMic = byId('btn-mic');
+  const btnSend = byId('btn-send-ai');
+  const btnTts = byId('btn-tts-toggle');
+
+  function appendMessage(role, text, metaLabel) {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${role}`;
+    div.innerHTML = `<span class="msg-meta">${metaLabel}</span><p></p>`;
+    div.querySelector('p').textContent = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function speakText(text, lang) {
+    if (!ttsEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    // Remove marcações markdown simples para leitura limpa
+    const cleanText = text.replace(/[*#`_]/g, '');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = lang;
+
+    // Prioriza voz nativa correspondente ao idioma/região (ex: en-GB, es-ES, pt-BR)
+    const voices = window.speechSynthesis.getVoices();
+    const exactVoice = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
+    if (exactVoice) utterance.voice = exactVoice;
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  async function sendMessage(text) {
+    const clean = text.trim();
+    if (!clean) return;
+
+    appendMessage('user', clean, 'VOCÊ');
+    inputMsg.value = '';
+    btnSend.disabled = true;
+    btnSend.textContent = '...';
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: currentMode,
+          history,
+          message: clean
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erro ao consultar IA');
+
+      history.push({ role: 'user', text: clean });
+      history.push({ role: 'model', text: data.reply });
+
+      appendMessage('model', data.reply, currentMode.toUpperCase());
+      speakText(data.reply, currentLang);
+    } catch (err) {
+      appendMessage('model', `Erro: ${err.message}`, 'SISTEMA');
+    } finally {
+      btnSend.disabled = false;
+      btnSend.textContent = 'Enviar';
+    }
+  }
+
+  function setupSpeechRecognition() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      btnMic.disabled = true;
+      btnMic.title = 'Reconhecimento de voz não suportado neste navegador';
+      return;
+    }
+
+    recognition = new SpeechRec();
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isListening = true;
+      btnMic.classList.add('listening');
+      btnMic.textContent = 'REC';
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      btnMic.classList.remove('listening');
+      btnMic.textContent = 'MIC';
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      if (transcript) sendMessage(transcript);
+    };
+
+    recognition.onerror = (event) => {
+      showToast(`Erro no microfone: ${event.error}`);
+    };
+
+    btnMic.addEventListener('click', () => {
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+      window.speechSynthesis?.cancel();
+      recognition.lang = currentLang;
+      recognition.start();
+    });
+  }
+
+  function init() {
+    if (!chatBox) return;
+
+    // Alternância de Modo / Idioma
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        currentLang = btn.dataset.lang;
+        history = []; // Limpa contexto ao trocar de perfil/idioma
+        chatBox.innerHTML = '';
+        appendMessage('model', `Modo alterado para ${btn.textContent}. Pode falar ou digitar.`, 'SISTEMA');
+      });
+    });
+
+    // Envio por formulário
+    byId('form-ai-chat').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(inputMsg.value);
+    });
+
+    // Toggle de voz
+    btnTts.addEventListener('click', () => {
+      ttsEnabled = !ttsEnabled;
+      btnTts.textContent = ttsEnabled ? 'Voz: ON' : 'Voz: OFF';
+      if (!ttsEnabled) window.speechSynthesis?.cancel();
+    });
+
+    // Limpar chat
+    byId('btn-clear-chat').addEventListener('click', () => {
+      history = [];
+      chatBox.innerHTML = '';
+      appendMessage('model', 'Histórico limpo.', 'SISTEMA');
+    });
+
+    // Pré-carrega lista de vozes do navegador
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+
+    setupSpeechRecognition();
+  }
+
+  return { init };
+})();
+
+// =========================================================
 // INICIALIZAÇÃO
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
