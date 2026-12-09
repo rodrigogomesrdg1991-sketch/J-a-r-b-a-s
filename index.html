@@ -161,6 +161,46 @@
       </form>
     </section>
 
+    <!-- MÓDULO 5: LEMBRETES (SUPABASE) & ALERTAS (N8N) -->
+    <section class="panel" aria-labelledby="title-ops">
+      <div class="panel-header">
+        <div>
+          <span class="kicker">PERSISTÊNCIA & AUTOMAÇÃO (SUPABASE + N8N)</span>
+          <h2 id="title-ops">Lembretes & Central de Alertas</h2>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn-ghost btn-sm" id="btn-sync-ops">Sincronizar</button>
+        </div>
+      </div>
+
+      <div class="ops-grid">
+        <!-- Coluna 1: Lembretes -->
+        <div class="ops-col">
+          <span class="kicker">LEMBRETES PESSOAIS</span>
+          <form id="form-reminder" class="reminder-form">
+            <input type="text" id="input-reminder-title" placeholder="Novo lembrete (ex: Checar voo MAD)" required />
+            <select id="input-reminder-priority">
+              <option value="normal">Normal</option>
+              <option value="alta">Alta</option>
+              <option value="baixa">Baixa</option>
+            </select>
+            <button type="submit" class="btn-primary">Salvar</button>
+          </form>
+          <div class="ops-list" id="reminders-list">
+            <p class="meta-text">Carregando lembretes...</p>
+          </div>
+        </div>
+
+        <!-- Coluna 2: Alertas n8n (E-mails e Voos) -->
+        <div class="ops-col">
+          <span class="kicker">ALERTAS EXTERNOS (E-MAILS & PASSAGENS)</span>
+          <div class="ops-list" id="alerts-list">
+            <p class="meta-text">Carregando alertas...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- MÓDULO 3: PLANEJADOR RÁPIDO DE ROTAS -->
     <section class="panel" aria-labelledby="title-routes">
       <div class="panel-header">
