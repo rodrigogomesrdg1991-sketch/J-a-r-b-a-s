@@ -122,6 +122,44 @@
         <button type="submit" class="btn-primary">Consultar</button>
       </form>
     </section>
+    
+    <!-- MÓDULO 4: ASSISTENTE DE IA, IDIOMAS NATIVOS & VOZ -->
+    <section class="panel" aria-labelledby="title-ai">
+      <div class="panel-header">
+        <div>
+          <span class="kicker">COPILOTO MULTIMODAL • VOZ & TEXTO</span>
+          <h2 id="title-ai">Assistente & Prática de Idiomas</h2>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn-ghost btn-sm" id="btn-tts-toggle" title="Ativar/Desativar leitura em voz alta">Voz: ON</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-clear-chat">Limpar</button>
+        </div>
+      </div>
+
+      <!-- Seletor de Modo / Idioma -->
+      <div class="mode-selector" id="ai-mode-selector">
+        <button type="button" class="mode-btn active" data-mode="pt-BR" data-lang="pt-BR">PT-BR Nativo</button>
+        <button type="button" class="mode-btn" data-mode="es-ES" data-lang="es-ES">ES-ES Nativo</button>
+        <button type="button" class="mode-btn" data-mode="en-GB" data-lang="en-GB">EN-GB Nativo</button>
+        <button type="button" class="mode-btn" data-mode="dev" data-lang="pt-BR">Dev / Código</button>
+        <button type="button" class="mode-btn" data-mode="projects" data-lang="pt-BR">Projetos</button>
+      </div>
+
+      <!-- Histórico de Mensagens -->
+      <div class="chat-box" id="chat-box">
+        <div class="chat-msg model">
+          <span class="msg-meta">SISTEMA</span>
+          <p>Modo ativo: <strong>PT-BR Nativo</strong>. Digite ou clique no microfone para iniciar.</p>
+        </div>
+      </div>
+
+      <!-- Entrada de Texto e Voz -->
+      <form id="form-ai-chat" class="chat-input-bar">
+        <button type="button" class="btn-secondary btn-mic" id="btn-mic" title="Falar no idioma selecionado">MIC</button>
+        <input type="text" id="input-ai-msg" placeholder="Digite ou fale sua mensagem..." autocomplete="off" required />
+        <button type="submit" class="btn-primary" id="btn-send-ai">Enviar</button>
+      </form>
+    </section>
 
     <!-- MÓDULO 3: PLANEJADOR RÁPIDO DE ROTAS -->
     <section class="panel" aria-labelledby="title-routes">
