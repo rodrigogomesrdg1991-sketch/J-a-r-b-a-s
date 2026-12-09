@@ -467,12 +467,161 @@ const AssistantModule = (() => {
 })();
 
 // =========================================================
+// 6. MÓDULO DE LEMBRETES (SUPABASE) & ALERTAS (N8N)
+// =========================================================
+const OpsModule = (() => {
+  const remindersList = byId('reminders-list');
+  const alertsList = byId('alerts-list');
+
+  async function loadReminders() {
+    if (!remindersList) return;
+    try {
+      const res = await fetch('/api/reminders');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      if (!data.reminders.length) {
+        remindersList.innerHTML = '<p class="meta-text">Nenhum lembrete cadastrado.</p>';
+        return;
+      }
+
+      remindersList.innerHTML = '';
+      data.reminders.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = `ops-item ${item.concluido ? 'done' : ''}`;
+        div.innerHTML = `
+          <div>
+            <div class="ops-item-title">
+              <span class="badge-tag ${item.prioridade}">${item.prioridade}</span>
+              <span></span>
+            </div>
+            <div class="ops-item-meta">${new Date(item.criado_em).toLocaleString('pt-BR')}</div>
+          </div>
+          <div class="ops-item-actions">
+            <button type="button" class="btn-ghost btn-sm" data-toggle="${item.id}" data-state="${!item.concluido}">${item.concluido ? 'Reabrir' : 'OK'}</button>
+            <button type="button" class="btn-ghost btn-sm" data-del="${item.id}">X</button>
+          </div>
+        `;
+        div.querySelector('.ops-item-title span:last-child').textContent = item.titulo;
+        remindersList.appendChild(div);
+      });
+
+      remindersList.querySelectorAll('[data-toggle]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await fetch('/api/reminders', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: btn.dataset.toggle, concluido: btn.dataset.state === 'true' })
+          });
+          loadReminders();
+        });
+      });
+
+      remindersList.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await fetch(`/api/reminders?id=${btn.dataset.del}`, { method: 'DELETE' });
+          loadReminders();
+        });
+      });
+    } catch (err) {
+      remindersList.innerHTML = `<p class="meta-text">Erro: ${err.message}</p>`;
+    }
+  }
+
+  async function loadAlerts() {
+    if (!alertsList) return;
+    try {
+      const res = await fetch('/api/alerts');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      if (!data.alerts.length) {
+        alertsList.innerHTML = '<p class="meta-text">Nenhum alerta recebido do n8n.</p>';
+        return;
+      }
+
+      alertsList.innerHTML = '';
+      data.alerts.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = `ops-item ${item.lido ? 'done' : ''}`;
+        div.innerHTML = `
+          <div>
+            <div class="ops-item-title">
+              <span class="badge-tag">${item.tipo}</span>
+              <span></span>
+            </div>
+            <div class="ops-item-meta"></div>
+          </div>
+          <div class="ops-item-actions">
+            ${item.link ? `<a href="${item.link}" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none">Abrir</a>` : ''}
+            ${!item.lido ? `<button type="button" class="btn-ghost btn-sm" data-read="${item.id}">Lido</button>` : ''}
+          </div>
+        `;
+        div.querySelector('.ops-item-title span:last-child').textContent = item.titulo;
+        div.querySelector('.ops-item-meta').textContent = `${item.detalhes || item.origem || ''} • ${new Date(item.criado_em).toLocaleString('pt-BR')}`;
+        alertsList.appendChild(div);
+      });
+
+      alertsList.querySelectorAll('[data-read]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await fetch('/api/alerts', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: btn.dataset.read, lido: true })
+          });
+          loadAlerts();
+        });
+      });
+    } catch (err) {
+      alertsList.innerHTML = `<p class="meta-text">Erro: ${err.message}</p>`;
+    }
+  }
+
+  function init() {
+    if (!remindersList) return;
+    loadReminders();
+    loadAlerts();
+
+    byId('form-reminder').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = byId('input-reminder-title').value.trim();
+      const prioridade = byId('input-reminder-priority').value;
+      if (!titulo) return;
+
+      const res = await fetch('/api/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ titulo, prioridade })
+      });
+
+      if (res.ok) {
+        byId('input-reminder-title').value = '';
+        showToast('Lembrete salvo no Supabase.');
+        loadReminders();
+      } else {
+        showToast('Falha ao salvar lembrete.');
+      }
+    });
+
+    byId('btn-sync-ops').addEventListener('click', () => {
+      loadReminders();
+      loadAlerts();
+      showToast('Lembretes e alertas sincronizados.');
+    });
+  }
+
+  return { init };
+})();
+
+// =========================================================
 // INICIALIZAÇÃO
 // =========================================================
+
 document.addEventListener('DOMContentLoaded', () => {
   ThemeModule.init();
   FinanceModule.init();
   WeatherModule.init();
   RoutesModule.init();
   AssistantModule.init();
+  OpsModule.init();
 });
