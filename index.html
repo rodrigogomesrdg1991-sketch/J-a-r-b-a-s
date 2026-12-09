@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A.E.G.I.S. | Telemetria & Operações</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0a0c10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" id="system-status-dot"></span>
+      <div>
+        <h1>CORE TELEMETRY</h1>
+        <p class="subtitle">Fase 1 • Financeiro, Clima e Rotas</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span class="clock-mono" id="header-clock">--:--:--</span>
+      <button type="button" class="btn-ghost" id="btn-theme" aria-label="Alternar tema">LIGHT</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- MÓDULO 1: TELEMETRIA FINANCEIRA -->
+    <section class="panel" aria-labelledby="title-finance">
+      <div class="panel-header">
+        <div>
+          <span class="kicker">MERCADO EM TEMPO REAL</span>
+          <h2 id="title-finance">Cotações (USD / EUR / BTC)</h2>
+        </div>
+        <div class="panel-actions">
+          <span class="meta-text" id="finance-updated">Atualizando...</span>
+          <button type="button" class="btn-ghost btn-sm" id="btn-refresh-finance">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="finance-grid">
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="asset-code">USD / BRL</span>
+            <span class="variation" id="usd-var">--</span>
+          </div>
+          <div class="metric-value mono" id="usd-price">R$ --</div>
+          <div class="metric-sub" id="usd-range">Min: -- | Max: --</div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="asset-code">EUR / BRL</span>
+            <span class="variation" id="eur-var">--</span>
+          </div>
+          <div class="metric-value mono" id="eur-price">R$ --</div>
+          <div class="metric-sub" id="eur-range">Min: -- | Max: --</div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="asset-code">BTC / BRL</span>
+            <span class="variation" id="btc-var">--</span>
+          </div>
+          <div class="metric-value mono" id="btc-price">R$ --</div>
+          <div class="metric-sub mono" id="btc-usd">USD: $ --</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: CLIMA E DETECÇÃO DE TEMPESTADES -->
+    <section class="panel" aria-labelledby="title-weather">
+      <div class="panel-header">
+        <div>
+          <span class="kicker">METEOROLOGIA & ALERTAS</span>
+          <h2 id="title-weather">Clima Local</h2>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn-ghost btn-sm" id="btn-gps-weather">Usar GPS</button>
+        </div>
+      </div>
+
+      <div class="alert-banner" id="weather-alert" hidden>
+        <strong id="weather-alert-title">ALERTA METEOROLÓGICO</strong>
+        <span id="weather-alert-desc">Condição severa detectada na região.</span>
+      </div>
+
+      <div class="weather-layout">
+        <div class="weather-main">
+          <div class="weather-location" id="weather-city">Localizando...</div>
+          <div class="weather-temp mono" id="weather-temp">--°C</div>
+          <div class="weather-condition" id="weather-condition">--</div>
+        </div>
+
+        <div class="weather-details">
+          <div class="detail-item">
+            <span>Sensação</span>
+            <strong class="mono" id="weather-apparent">--°C</strong>
+          </div>
+          <div class="detail-item">
+            <span>Umidade</span>
+            <strong class="mono" id="weather-humidity">--%</strong>
+          </div>
+          <div class="detail-item">
+            <span>Vento</span>
+            <strong class="mono" id="weather-wind">-- km/h</strong>
+          </div>
+          <div class="detail-item">
+            <span>Chuva (atual)</span>
+            <strong class="mono" id="weather-rain">-- mm</strong>
+          </div>
+        </div>
+      </div>
+
+      <form id="form-weather-city" class="inline-form">
+        <input type="text" id="input-weather-city" placeholder="Consultar outra cidade (ex: Ribeirão Preto, A Coruña, Londres)" required />
+        <button type="submit" class="btn-primary">Consultar</button>
+      </form>
+    </section>
+
+    <!-- MÓDULO 3: PLANEJADOR RÁPIDO DE ROTAS -->
+    <section class="panel" aria-labelledby="title-routes">
+      <div class="panel-header">
+        <div>
+          <span class="kicker">NAVEGAÇÃO & DESLOCAMENTO</span>
+          <h2 id="title-routes">Rotas Rápidas</h2>
+        </div>
+      </div>
+
+      <form id="form-route" class="route-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="route-origin">Origem (vazio = GPS atual)</label>
+            <input type="text" id="route-origin" placeholder="Sua localização atual" />
+          </div>
+          <div class="field">
+            <label for="route-destination">Destino</label>
+            <input type="text" id="route-destination" placeholder="Cidade, endereço ou aeroporto" required />
+          </div>
+        </div>
+
+        <div class="route-actions">
+          <button type="submit" class="btn-primary" data-provider="gmaps">Abrir no Google Maps</button>
+          <button type="button" class="btn-secondary" id="btn-open-waze">Abrir no Waze</button>
+          <button type="button" class="btn-ghost" id="btn-save-route">Salvar Destino</button>
+        </div>
+      </form>
+
+      <div class="saved-routes-box">
+        <span class="kicker">DESTINOS FREQUENTES</span>
+        <div class="chips-list" id="saved-routes-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+</body>
+</html>
