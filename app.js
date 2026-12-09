@@ -474,4 +474,5 @@ document.addEventListener('DOMContentLoaded', () => {
   FinanceModule.init();
   WeatherModule.init();
   RoutesModule.init();
+  AssistantModule.init();
 });
