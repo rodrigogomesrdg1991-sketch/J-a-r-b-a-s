@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>A.E.G.I.S. | Telemetria & Operações</title>
+  <title>J.A.R.B.A.S. | HUD Operacional & Telemetria</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0a0c10" />
+  <meta name="theme-color" content="#080b10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,10 +16,10 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="status-dot" id="system-status-dot"></span>
+      <span class="status-dot" id="system-status-dot" aria-hidden="true"></span>
       <div>
-        <h1>CORE TELEMETRY</h1>
-        <p class="subtitle">Fase 1 • Financeiro, Clima e Rotas</p>
+        <h1>J.A.R.B.A.S. // HUD</h1>
+        <p class="subtitle">Telemetria • Clima • Copiloto IA • Lembretes & Rotas</p>
       </div>
     </div>
 
@@ -31,7 +31,7 @@
 
   <main class="container">
     <!-- MÓDULO 1: TELEMETRIA FINANCEIRA -->
-    <section class="panel" aria-labelledby="title-finance">
+    <section class="panel hud-panel" aria-labelledby="title-finance">
       <div class="panel-header">
         <div>
           <span class="kicker">MERCADO EM TEMPO REAL</span>
@@ -74,7 +74,7 @@
     </section>
 
     <!-- MÓDULO 2: CLIMA E DETECÇÃO DE TEMPESTADES -->
-    <section class="panel" aria-labelledby="title-weather">
+    <section class="panel hud-panel" aria-labelledby="title-weather">
       <div class="panel-header">
         <div>
           <span class="kicker">METEOROLOGIA & ALERTAS</span>
@@ -122,9 +122,9 @@
         <button type="submit" class="btn-primary">Consultar</button>
       </form>
     </section>
-    
-    <!-- MÓDULO 4: ASSISTENTE DE IA, IDIOMAS NATIVOS & VOZ -->
-    <section class="panel" aria-labelledby="title-ai">
+
+    <!-- MÓDULO 3: ASSISTENTE DE IA, IDIOMAS NATIVOS & VOZ -->
+    <section class="panel hud-panel" aria-labelledby="title-ai">
       <div class="panel-header">
         <div>
           <span class="kicker">COPILOTO MULTIMODAL • VOZ & TEXTO</span>
@@ -136,7 +136,6 @@
         </div>
       </div>
 
-      <!-- Seletor de Modo / Idioma -->
       <div class="mode-selector" id="ai-mode-selector">
         <button type="button" class="mode-btn active" data-mode="pt-BR" data-lang="pt-BR">PT-BR Nativo</button>
         <button type="button" class="mode-btn" data-mode="es-ES" data-lang="es-ES">ES-ES Nativo</button>
@@ -145,7 +144,6 @@
         <button type="button" class="mode-btn" data-mode="projects" data-lang="pt-BR">Projetos</button>
       </div>
 
-      <!-- Histórico de Mensagens -->
       <div class="chat-box" id="chat-box">
         <div class="chat-msg model">
           <span class="msg-meta">SISTEMA</span>
@@ -153,7 +151,6 @@
         </div>
       </div>
 
-      <!-- Entrada de Texto e Voz -->
       <form id="form-ai-chat" class="chat-input-bar">
         <button type="button" class="btn-secondary btn-mic" id="btn-mic" title="Falar no idioma selecionado">MIC</button>
         <input type="text" id="input-ai-msg" placeholder="Digite ou fale sua mensagem..." autocomplete="off" required />
@@ -161,8 +158,8 @@
       </form>
     </section>
 
-    <!-- MÓDULO 5: LEMBRETES (SUPABASE) & ALERTAS (N8N) -->
-    <section class="panel" aria-labelledby="title-ops">
+    <!-- MÓDULO 4: LEMBRETES (SUPABASE) & ALERTAS (N8N) -->
+    <section class="panel hud-panel" aria-labelledby="title-ops">
       <div class="panel-header">
         <div>
           <span class="kicker">PERSISTÊNCIA & AUTOMAÇÃO (SUPABASE + N8N)</span>
@@ -174,12 +171,11 @@
       </div>
 
       <div class="ops-grid">
-        <!-- Coluna 1: Lembretes -->
         <div class="ops-col">
           <span class="kicker">LEMBRETES PESSOAIS</span>
           <form id="form-reminder" class="reminder-form">
             <input type="text" id="input-reminder-title" placeholder="Novo lembrete (ex: Checar voo MAD)" required />
-            <select id="input-reminder-priority">
+            <select id="input-reminder-priority" aria-label="Prioridade do lembrete">
               <option value="normal">Normal</option>
               <option value="alta">Alta</option>
               <option value="baixa">Baixa</option>
@@ -191,7 +187,6 @@
           </div>
         </div>
 
-        <!-- Coluna 2: Alertas n8n (E-mails e Voos) -->
         <div class="ops-col">
           <span class="kicker">ALERTAS EXTERNOS (E-MAILS & PASSAGENS)</span>
           <div class="ops-list" id="alerts-list">
@@ -201,8 +196,8 @@
       </div>
     </section>
 
-    <!-- MÓDULO 3: PLANEJADOR RÁPIDO DE ROTAS -->
-    <section class="panel" aria-labelledby="title-routes">
+    <!-- MÓDULO 5: PLANEJADOR RÁPIDO DE ROTAS -->
+    <section class="panel hud-panel" aria-labelledby="title-routes">
       <div class="panel-header">
         <div>
           <span class="kicker">NAVEGAÇÃO & DESLOCAMENTO</span>
